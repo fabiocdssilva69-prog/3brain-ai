@@ -9,10 +9,9 @@
    "mensagem": "",
    "velocidade_usd_h": 0.85,
    "folga_ritmo": 1.25,
-   "freio_x": 2.0,
-   "pausa_no_freio": false
+   "freio_x": 2.0
   }
  },
- "atualizado": "2026-12-13T19:47:14-03:00",
+ "atualizado": "2026-12-13T19:49:57-03:00",
  "nota": "Limites de uso do Claude Code nos dispositivos da equipa 3BRAIN. So numeros; muda-os o administrador."
 }
