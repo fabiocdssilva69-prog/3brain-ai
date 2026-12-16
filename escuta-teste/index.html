@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; connect-src 'self'; img-src 'self' data:">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0d1514">
+<link rel="manifest" href="manifest.json">
+<title>Escuta do SAVI · teste</title>
+<style>
+:root{--fundo:#0d1514;--painel:#16211f;--linha:#2a3a37;--texto:#e6efec;--fraco:#8fa5a0;--viva:#e5484d;--som:#f2b84b;--ok:#4fc3a1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--fundo);color:var(--texto);font:17px/1.45 system-ui,"Segoe UI",Roboto,sans-serif;min-height:100vh;display:flex;flex-direction:column}
+#faixa{padding:18px 20px;background:var(--painel);border-bottom:1px solid var(--linha)}
+#faixa strong{display:block;font-size:clamp(24px,5vw,38px);line-height:1.1;letter-spacing:-.01em}
+#faixa span{color:var(--fraco)}
+body.ligada #faixa{background:var(--viva);border-color:var(--viva)}
+body.ligada #faixa span{color:#fff}
+main{flex:1;padding:18px 20px;display:grid;gap:18px;grid-template-columns:minmax(0,1fr);align-content:start;width:100%;max-width:1100px;margin:0 auto}
+@media(min-width:760px){main{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.toda{grid-column:1/-1}}
+button{font:inherit;font-weight:650;font-size:22px;padding:20px;border-radius:14px;border:0;background:var(--ok);color:#06231b;width:100%;cursor:pointer}
+button:focus-visible{outline:3px solid var(--texto);outline-offset:3px}
+body.ligada #botao{background:var(--texto);color:#1b1b1b}
+h2{font-size:15px;font-weight:600;color:var(--fraco);margin:0 0 10px}
+section{background:var(--painel);border:1px solid var(--linha);border-radius:14px;padding:16px;min-width:0}
+#conta{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:10px}
+#conta div{padding:8px 0;border-top:2px solid var(--linha)}
+#conta b{display:block;font-size:30px;font-variant-numeric:tabular-nums;line-height:1.1}
+#conta .tem{border-color:var(--som)}
+#conta span{color:var(--fraco);font-size:15px}
+ol{list-style:none;margin:0;padding:0;max-height:46vh;overflow:auto}
+li{display:flex;gap:14px;padding:8px 0;border-bottom:1px solid var(--linha)}
+li time{color:var(--fraco);font-variant-numeric:tabular-nums}
+li b{color:var(--som)}
+#agora{font-size:20px;min-height:30px}
+#medidor{height:8px;border-radius:4px;background:var(--linha);overflow:hidden;margin-top:12px}
+#medidor i{display:block;height:100%;width:0;background:var(--ok)}
+p{margin:0 0 8px}.fraco{color:var(--fraco);font-size:15px}
+</style>
+</head>
+<body>
+<div id="faixa" role="status"><strong id="titulo">Microfone desligado</strong><span id="sub">Teste da escuta do SAVI</span></div>
+<main>
+  <div class="toda"><button id="botao" type="button">Ligar a escuta</button></div>
+  <section><h2>Agora</h2><div id="agora">Parado</div><div id="medidor" aria-hidden="true"><i id="nivel"></i></div></section>
+  <section><h2>Contagem deste teste</h2><div id="conta"></div></section>
+  <section class="toda"><h2>Sons ouvidos</h2><ol id="lista"><li class="fraco">Ainda nada.</li></ol></section>
+  <p class="fraco toda">Este aparelho só reconhece tipos de som. Não grava áudio, não escreve o que as pessoas dizem e não envia nada. Ao fechar a página, a contagem desaparece.</p>
+</main>
+<p class="fraco" id="aparelho" style="padding:0 20px 12px;max-width:1100px;margin:0 auto;width:100%"></p>
+<script src="aviso.js"></script>
+<script type="module" src="escuta.js"></script>
+</body>
+</html>
