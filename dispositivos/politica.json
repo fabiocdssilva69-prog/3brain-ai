@@ -7,11 +7,11 @@
    "semana_max_pct": 85.0,
    "pedidos_dia_max": 150,
    "mensagem": "",
-   "velocidade_usd_h": 0.69,
+   "velocidade_usd_h": 1.0,
    "folga_ritmo": 1.25,
    "freio_x": 2.0
   }
  },
- "atualizado": "2026-12-16T00:00:10-03:00",
+ "atualizado": "2026-12-16T03:00:08-03:00",
  "nota": "Limites de uso do Claude Code nos dispositivos da equipa 3BRAIN. So numeros; muda-os o administrador."
 }
