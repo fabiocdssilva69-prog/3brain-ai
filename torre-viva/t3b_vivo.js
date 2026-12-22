@@ -650,7 +650,7 @@
     (Array.isArray(rl.posicoes) ? rl.posicoes : []).forEach(function (p) {
       var q = num(p && p.qty), e = num(p && p.entrada), cu = num(p && p.custo_usdt);
       if (!(e > 0) && q > 0 && cu > 0) e = cu / q;          // 10/10: o executor nao guarda a entrada - custo / qty (com a comissao)
-      if (q && e) { pos.push({ sym: String(p.simbolo), qty: q, ref: e, ag: num(p && p.agora) }); custo += cu != null ? cu : q * e; }   // 16/11: + ag (o preco do ficheiro)
+      if (q && e) { pos.push({ sym: String(p.simbolo), qty: q, ref: e, ag: num(p && p.agora), nome: String((p && p.rotulo) || String(p.simbolo).replace(/USDT$|USD$/, '')) }); custo += cu != null ? cu : q * e; }   // 16/11: + ag (o preco do ficheiro)
     });
     var usdt = num(rl.usdt_livre);
     // 22/11 ~20h (ele, com o print: "arruma todos esses numeros desses cards, parece que ta tudo errado"): os cartoes partiam de LIVROS
@@ -782,6 +782,16 @@
   // o "em aberto" mexe ao segundo pelo livro da Binance (o reactor.js calcula-o e escreve-o em #k_aberto); entre
   // leituras do torre.json vale o do ficheiro. Quem o mexeu ao segundo e o MERCADO, nao um funcionario: diz-se isso.
   var abertoDoFicheiro = NaN, ultimoAbertoTxt = '';
+  // <compras-puro>
+  // 22/12 (ele, 21/12: "tem que mostrar em relação ao momento que a gente comprou o btc o preço que foi e o preço que ta"). PURA.
+  function linhaDasCompras(pos, mid, real, fmt, sinal) {
+    if (!real || !Array.isArray(pos)) return '';
+    return pos.filter(function (p) { return p && p.qty > 0 && p.ref > 0 && ((mid || {})[p.sym] || p.ag) > 0; }).map(function (p) {
+      var m = (mid || {})[p.sym] || p.ag, c = p.ref >= 1000 ? 0 : 2;
+      return { t: (p.nome || p.sym) + ' ' + fmt(p.ref, c) + ' → ' + fmt(m, c) + ' (' + sinal(p.qty * (m - p.ref), 1) + ')', v: p.qty * p.ref };
+    }).sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.t; }).join(' · ');
+  }
+  // </compras-puro>
   function pintarAberto(doTique) {
     // 05/10 (ele: "nao estao mudando em tempo real"; as 2 prints: -3,12 as 20:25 e as 20:58): o "ao segundo" lia o #k_aberto
     // do reactor.js, que deixou de ser actualizado quando a ligacao DELE a Binance caiu (e a marca __mdVivo nunca voltava a
@@ -804,7 +814,8 @@
     else { vv.de = vv.actual == null || !isFinite(vv.actual) ? vv.para : vv.actual; vv.para = v; vv.t0 = performance.now(); vv.el = el; }
     if (vivo == null) { var bx0 = $('bx_abe'); txt(bx0, txtV); if (bx0) bx0.className = cls(v); }   // 10/10: a barra do topo tambem (so mudava ao vivo)
     if (el) el.className = 'v vivo ' + cls(v);
-    txt($('n_abe_s'), 'contra o preço de compra · ' + (vivo != null ? 'ao segundo' + (AOVIVO.fonte === 'rest' ? ' (5 s)' : '') : 'do ficheiro'));
+    var lc = linhaDasCompras(AOVIVO.posCasa || AOVIVO.pos, AOVIVO.mid, AOVIVO.real, fmt, sinal);   // 22/12 (ele): cada compra, o preço pago e o de agora
+    txt($('n_abe_s'), lc ? lc : 'contra o preço de compra · ' + (vivo != null ? 'ao segundo' + (AOVIVO.fonte === 'rest' ? ' (5 s)' : '') : 'do ficheiro'));
     if (mudou && !doTique) piscarCelula('c_abe', 'abe', 'em aberto → ' + txtV);
     // (05/10: o tique do mercado ja nao acende a etiqueta - agora chega 4 vezes por segundo e tapava o numero; o subtitulo diz 'ao segundo')
   }
@@ -821,7 +832,7 @@
     var r = obj(T.reactor), c = obj(r.conta), rc = casaReal(T);
     if (rc) {                                       // 10/10: a conta REAL - o em aberto e o que cada posicao vale a mais do que custou
       AOVIVO.base = { cap: rc.baseCap, abe: 0 };
-      AOVIVO.pos = rc.pos.map(function (p) { return { sym: p.sym.replace(/USD$/, 'USDT'), qty: p.qty, ref: p.ref, ag: p.ag }; });
+      AOVIVO.pos = rc.pos.map(function (p) { return { sym: p.sym.replace(/USD$/, 'USDT'), qty: p.qty, ref: p.ref, ag: p.ag, nome: p.nome }; });
       AOVIVO.real = { pat: rc.cap, hoje: rc.hoje, ini: (rc.aportado != null ? rc.aportado : rc.inicial) };   // 12/10: os aportes nao sao ganho
       AOVIVO.posCasa = null;
       if (rc.conta) {                               // 22/11: a conta inteira ao segundo; o em aberto continua o das posicoes da casa
