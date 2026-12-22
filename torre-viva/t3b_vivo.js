@@ -650,7 +650,7 @@
     (Array.isArray(rl.posicoes) ? rl.posicoes : []).forEach(function (p) {
       var q = num(p && p.qty), e = num(p && p.entrada), cu = num(p && p.custo_usdt);
       if (!(e > 0) && q > 0 && cu > 0) e = cu / q;          // 10/10: o executor nao guarda a entrada - custo / qty (com a comissao)
-      if (q && e) { pos.push({ sym: String(p.simbolo), qty: q, ref: e, ag: num(p && p.agora), nome: String((p && p.rotulo) || String(p.simbolo).replace(/USDT$|USD$/, '')) }); custo += cu != null ? cu : q * e; }   // 16/11: + ag (o preco do ficheiro)
+      if (q && e) { pos.push({ sym: String(p.simbolo), qty: q, ref: e, ag: num(p && p.agora) }); if (p.rotulo) pos[pos.length - 1].nome = String(p.rotulo); custo += cu != null ? cu : q * e; }   // 16/11: + ag (o preco do ficheiro)
     });
     var usdt = num(rl.usdt_livre);
     // 22/11 ~20h (ele, com o print: "arruma todos esses numeros desses cards, parece que ta tudo errado"): os cartoes partiam de LIVROS
@@ -788,7 +788,7 @@
     if (!real || !Array.isArray(pos)) return '';
     return pos.filter(function (p) { return p && p.qty > 0 && p.ref > 0 && ((mid || {})[p.sym] || p.ag) > 0; }).map(function (p) {
       var m = (mid || {})[p.sym] || p.ag, c = p.ref >= 1000 ? 0 : 2;
-      return { t: (p.nome || p.sym) + ' ' + fmt(p.ref, c) + ' → ' + fmt(m, c) + ' (' + sinal(p.qty * (m - p.ref), 1) + ')', v: p.qty * p.ref };
+      return { t: (p.nome || String(p.sym).replace(/USDT$/, '')) + ' ' + fmt(p.ref, c) + ' → ' + fmt(m, c) + ' (' + sinal(p.qty * (m - p.ref), 1) + ')', v: p.qty * p.ref };
     }).sort(function (a, b) { return b.v - a.v; }).map(function (x) { return x.t; }).join(' · ');
   }
   // </compras-puro>
