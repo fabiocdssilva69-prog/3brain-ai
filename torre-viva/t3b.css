@@ -991,3 +991,14 @@ nav.dir .car-orig, nav.dir .car-copia { gap: 6px; padding-right: 6px; }
 /* 21/10 23h: MEDIDO - o titulo do holograma tinha pointer-events:none e o canvas ficava por cima dele: o clique no titulo caia no desenho
    e nunca dava para arrastar (nem a troca antiga). O titulo passa por cima e recebe o rato. */
 .holo .ht { pointer-events: auto; z-index: 6; cursor: grab; touch-action: none; }
+
+/* ===================== 01/01/2027: as ordens e quem responde por cada uma (setor de regulação) ===================== */
+.bl.ords { flex: 0 1 auto; max-height: 34%; min-height: 104px; border-top: 1px solid var(--line); }
+.bl.ords.min { min-height: 0; } .bl.ords.min .or-lista { display: none; }
+.or-lista { flex: 1 1 auto; min-height: 0; overflow-y: auto; overflow-x: hidden; padding: 2px 10px 8px; scrollbar-width: thin; scrollbar-color: var(--line2) transparent; }
+.or-it { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 1px 8px; align-items: baseline; padding: 4px 0 5px 9px; margin: 0 0 5px; border-left: 2px solid var(--line2); font: 11px/1.35 var(--f-m); }
+.or-it b { color: var(--txt); font-weight: 600; } .or-it span { color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .or-it span[data-n] { cursor: pointer; } .or-it i { font: normal 9.5px var(--f-m); color: var(--dim); }
+.or-it p { grid-column: 1 / -1; margin: 0; color: var(--txt); opacity: .82; font-size: 11px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
+.or-it em { grid-column: 1 / -1; font-style: normal; font-size: 10px; color: var(--dim); }
+.or-it.ab { border-left-color: var(--ouro); } .or-it.fora { border-left-color: var(--mute); } .or-it.ok { opacity: .62; } .or-it.mal { border-left-color: #ff6b5e; } .or-it.mal em { color: #ff8f85; }
+@media (max-height: 860px) { .bl.ords { max-height: 30%; min-height: 84px; } .or-it p { -webkit-line-clamp: 1; } }

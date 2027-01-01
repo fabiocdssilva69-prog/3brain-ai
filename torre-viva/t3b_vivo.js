@@ -128,6 +128,7 @@
     { nome: 'enxame', url: function () { return 'enxame.json'; }, cada: 20000, aplicar: aplicarEnxame },   // 16/11: 10 -> 20 s
     { nome: 'estrutura', url: function () { return 'estrutura.json'; }, cada: 180000, aplicar: aplicarEstrutura, primeiro: true },   // 16/11: 1 -> 3 min (o mapa refaz-se de 3 em 3 min)
     { nome: 'pend', url: function () { return 'pendencias.json'; }, cada: 300000, aplicar: aplicarPend },   // 16/11: 1 -> 5 min (735 KB; no PC o bloco nem aparece)
+    { nome: 'ordens', url: function () { return 'ordens.json'; }, cada: 30000, aplicar: aplicarOrdens, opcional: true },   // 01/01/2027: as ordens e quem responde por cada uma (o setor reescreve de minuto a minuto)
     { nome: 'evolucao', url: function () { return 'evolucao.json'; }, cada: 300000, aplicar: aplicarEvolucao, primeiro: true, opcional: true },   // 05/10: a evolucao de todos os canais; 16/11: 1 -> 5 min (o servidor refaz de 5 em 5)
     { nome: 'conversa', url: function () { return 'conversa.json'; }, cada: 0, aplicar: function (c) { T3B.emit('conversa_historia', c); } },
     // 03/10: o ALERTA 3D. sala/alertas.json e escrito pelo conserto (mercado/conserto.py: alertas()) quando a escada inteira
@@ -1218,6 +1219,36 @@
     var li = t.closest && t.closest('#alerta_det .lista div'); if (li) { var al = lista(E.ALERTAS && E.ALERTAS.alertas).filter(function (a) { return a.id === li.dataset.id; })[0]; if (al) T3B.alertaDetalhe(al); return; }
     var ba = t.closest && t.closest('#alerta_det .ad-and'); if (ba) { T3B.abrirAndar(Number(ba.dataset.n), true); return; }
   });
+
+  // ---------------------------------------------------------------- ordens: quem responde por cada uma
+  // <ordens-puro>
+  // 01/01/2027 (pedido nº 1: "A torre não é só pra bonito: é pra ser mais fácil delegar e dizer quem é responsável pelo quê"). As abertas primeiro, da mais nova à mais velha; as acabadas das
+  // últimas 24 h no fim. Na cópia pública não vem o resumo (mercado/setor_ordens.py: publico), e a linha aparece sem ele.
+  function linhasOrdens(d, max) {
+    var L = ((d && d.ordens) || []).filter(function (x) { return x && x.id && x.estado !== 'junto com outra'; }), ab = function (x) { return x.estado === 'aberta'; };
+    return L.filter(ab).concat(L.filter(function (x) { return !ab(x); })).slice(0, max || 40).map(function (x) {
+      return { id: x.id, hora: x.hora || '', de: x.de || '', quem: x.quem || 'SEM RESPONSÁVEL', resp: [x.gerente, x.setor].filter(Boolean).join(', '), andar: x.andar || '', n: x.n || null, espera: x.espera || '',
+        estado: x.falta_de ? 'à espera de ' + x.falta_de : x.estado || '', classe: x.passou === false || !x.quem ? 'mal' : !ab(x) ? 'ok' : x.falta_de ? 'fora' : 'ab', resumo: x.resumo || '' };
+    });
+  }
+  function cabecaOrdens(d) {
+    if (!d || !d.ordens) return '';
+    var q = d.por_quem || {}, p = Object.keys(q).sort(function (a, b) { return q[b] - q[a]; }).map(function (k) { return k + ' ' + q[k]; }).join(' · ');
+    return d.abertas + (d.abertas === 1 ? ' aberta' : ' abertas') + (p ? ' · ' + p : '') + (d.sem_responsavel ? ' · ' + d.sem_responsavel + ' SEM RESPONSÁVEL' : '');
+  }
+  // </ordens-puro>
+  var ORD = { ass: '' };
+  function aplicarOrdens(d) {
+    E.ORD = d; var cx = $('or_lista'), bl = $('bl_ords'); if (!cx || !bl) return;
+    var L = linhasOrdens(d, 40), s = obj(d && d.setor); bl.hidden = !L.length;
+    txt($('or_kn'), cabecaOrdens(d)); txt($('or_setor'), s.gerente ? 'setor de ' + s.nome + ' · ' + s.gerente : 'quem responde');
+    var ass = JSON.stringify(L); if (ass === ORD.ass) return; ORD.ass = ass;             // nada mudou: o DOM fica como esta
+    cx.innerHTML = L.map(function (x) {
+      return '<div class="or-it ' + x.classe + '"><b>' + escH(x.quem) + '</b><span' + (x.n ? ' data-n="' + escH(x.n) + '" title="' + escH(x.andar) + '"' : '') + '>' + escH(x.resp) + '</span><i>' + escH(x.hora) + '</i>' +
+        (x.resumo ? '<p title="' + escH(x.resumo) + '">' + escH(x.resumo) + '</p>' : '') + '<em>' + escH([x.de, x.espera, x.estado].filter(Boolean).join(' · ')) + '</em></div>';
+    }).join('');
+  }
+  (function () { var cx = $('or_lista'); if (cx) cx.addEventListener('click', function (ev) { var s = ev.target.closest && ev.target.closest('span[data-n]'); if (s) T3B.abrirAndar(Number(s.dataset.n), true); }); })();
 
   // ---------------------------------------------------------------- pendencias
   // 16/11 (ele: "tao pesados, travando demais"): MEDIDO - os 715 itens (~3 mil nos) eram refeitos a cada minuto DENTRO de um bloco que no
